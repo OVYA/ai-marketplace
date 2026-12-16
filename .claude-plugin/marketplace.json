@@ -31,11 +31,6 @@
       "description": "Anthropic's skill for writing and testing skills. Use it before adding a skill here."
     },
     {
-      "name": "figma",
-      "source": { "source": "url", "url": "https://github.com/figma/mcp-server-guide.git", "sha": "68e6bc05f47ab860cb320d422a264e9a119f7c81" },
-      "description": "Figma's MCP server and design-to-code skills. Required by cproapp's figma-component skill."
-    },
-    {
       "name": "mmw",
       "source": { "source": "git-subdir", "url": "https://github.com/piprim/mmw.git", "path": "plugin", "sha": "94fde859ece706c3f1142163ff503dc04327a7a9" },
       "description": "Hexagonal + DDD rules for Go monoliths built with mmw: the hexago-ddd skill and its reminder hook."

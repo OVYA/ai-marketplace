@@ -238,7 +238,7 @@ Marketplace name: `ovya`. Owner: OVYA.
 | `cc-skills-golang` | pointer | `github.com/samber/cc-skills-golang`, repo root |
 | `modern-go-guidelines` | pointer | `github.com/JetBrains/go-modern-guidelines`, subfolder `plugin` |
 | `skill-creator` | pointer | `github.com/anthropics/claude-plugins-official`, subfolder `plugins/skill-creator` |
-| `figma` | pointer | `github.com/figma/mcp-server-guide`, repo root |
+| `figma` | pointer, **removed 2026-12-16** (see below) | `github.com/figma/mcp-server-guide`, repo root |
 
 Rules for entries:
 
@@ -507,6 +507,17 @@ plugin's manifest, so the skill shows as `mmw:hexago-ddd`.
   and the hook (executable); Antigravity installs both too and maps the hook
   to its own tool names. Whether the hook then fires in an Antigravity session
   was not tried. Codex: not tested.
+
+**`figma` removed, 2026-12-16.** The entry was there because cproapp's
+`figma-component` skill needed the Figma plugin. cpro2 has since changed its
+mind: under Claude Code the skill uses the native `claude.ai Figma` connector
+and tells people not to install the plugin, which duplicates the connector and
+loads some twenty skills into every session. `mise run install` was giving it
+to everybody. The other agents need a Figma MCP server, not the plugin: one
+`mcp add` command each, which belongs in cproapp next to the Angular ones
+(piece 3). Somebody who already installed it removes it by hand:
+`claude plugin uninstall figma@ovya`, `agy plugin uninstall figma`,
+`codex plugin remove figma@ovya`.
 
 ### Actions that need the user's say-so
 
