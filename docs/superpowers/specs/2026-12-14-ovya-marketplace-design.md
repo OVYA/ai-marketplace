@@ -457,8 +457,10 @@ still unverified:
 
 **Results, 2026-12-16** (branch `piece-1`):
 
-- Catalog and `ovya` plugin: `mise run check` passes; the only warning is the
-  wanted one about the missing `version`.
+- Catalog and `ovya` plugin: `mise run check` passes; the only manifest warning
+  is the wanted one about the missing `version`. The validator also prints a
+  plugin-directory warning, "No icon", which by its own words does not change
+  the result and is left as is.
 - `agy-install`, run with a stand-in for `agy`: an own plugin resolves to its
   local folder; a pointer is checked out at exactly the catalogued commit, with
   its manifest at the installed path; the temporary clone is gone afterwards;

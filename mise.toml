@@ -7,6 +7,7 @@ run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 command -v claude >/dev/null || { echo "check: the claude CLI is required" >&2; exit 1; }
+command -v jq >/dev/null || { echo "check: jq is required" >&2; exit 1; }
 claude plugin validate .
 for p in plugins/*/; do claude plugin validate "$p"; done
 jq -e '[.plugins[].source | select(type == "object")]

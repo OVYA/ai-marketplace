@@ -77,7 +77,7 @@ week_bounds() {
 # remote_path <url> : l'URL sans barre finale, sans « .git » final et sans
 # identifiants (un jeton ne doit pas sortir du script). En http(s), tout ce qui
 # précède « @ » part : « compte:secret@ » comme un jeton seul, « ghp_…@ ».
-# Ailleurs, seul « compte:secret@ » part : « ssh://git-user@hôte » garde son compte.
+# Ailleurs, seul « compte:secret@ » part : « ssh://git@hôte » garde son compte.
 remote_path() {
   local url=${1%/}
   url=${url%.git}
@@ -249,7 +249,7 @@ self_test_part1() {
   check 'setting section, nombre' 6 "$(setting section | wc -l)"
   check 'remote_path sans .git ni barre' 'https://h/x/boutique' "$(remote_path 'https://h/x/boutique.git/')"
   check 'remote_path sans identifiants' 'https://h/x/y' "$(remote_path 'https://user:jeton@h/x/y.git')"
-  check 'remote_path garde le compte ssh' 'ssh://git-user@h:2222/x/y' "$(remote_path 'ssh://git-user@h:2222/x/y.git')"
+  check 'remote_path garde le compte ssh' 'ssh://git@h:2222/x/y' "$(remote_path 'ssh://git@h:2222/x/y.git')"
   check 'remote_path sans jeton seul' 'https://github.com/o/r' "$(remote_path 'https://ghp_jeton@github.com/o/r.git')"
   check 'remote_path sans jeton seul, http' 'http://h/o/r' "$(remote_path 'http://jeton@h/o/r')"
   check 'section boutique' 'project:btq' "$(section_for 'ssh://h/srv/git/boutique')"
