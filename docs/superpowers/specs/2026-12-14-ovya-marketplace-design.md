@@ -482,6 +482,11 @@ plugin, skipping one already installed from another marketplace. Antigravity:
 `agy-install` for each entry. Codex: add and upgrade the marketplace, then add
 each plugin. Run twice for real against Claude Code and Antigravity in
 throwaway config folders; the Codex part is written from its docs and source.
+It stops before touching any agent when the catalog or the plugins of the
+clone differ from the published ones (or GitHub cannot be reached): the names
+and the Antigravity installs come from the clone, the two other agents read
+GitHub, and a stale clone would otherwise leave Antigravity on an old pin
+without a word.
 
 ### Actions that need the user's say-so
 

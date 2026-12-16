@@ -54,6 +54,17 @@ run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 repo=OVYA/ai-marketplace
+
+# The plugin names and the Antigravity installs come from this clone, while Claude Code and Codex
+# read GitHub: stop when the two differ, so that no agent is left on an old pin without a word.
+git fetch -q "https://github.com/$repo.git" HEAD || {
+  echo "install: could not reach github.com/$repo to compare this clone with it" >&2; exit 1; }
+git diff --quiet FETCH_HEAD -- .claude-plugin plugins || {
+  echo "install: the catalog or the plugins of this clone differ from the published ones." >&2
+  echo "  Out of date: run 'git pull', then start again." >&2
+  echo "  Changes of your own: publish them first (try one in Antigravity with 'mise run agy-install <name>')." >&2
+  exit 1; }
+
 names=$(jq -r '.plugins[].name' .claude-plugin/marketplace.json)
 claude=${CLAUDE:-claude}; agy=${AGY:-agy}; codex=${CODEX:-codex}
 found=""

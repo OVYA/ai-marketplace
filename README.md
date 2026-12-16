@@ -28,7 +28,10 @@ mise run install
 
 It installs every plugin of the catalog below into each agent it finds on
 your machine (Claude Code, Antigravity, Codex), and updates the ones already
-there. Run it again after a `git pull` to update. Two things it will not do:
+there. Run it again after a `git pull` to update. It first compares your clone
+with the published catalog and stops when they differ, because Claude Code
+and Codex read GitHub while Antigravity is installed from your clone. Two
+things it will not do:
 
 - In Claude Code, a plugin you already have from another marketplace is
   skipped and named, so you never get it twice.
