@@ -42,7 +42,7 @@ Consequences already decided:
 |---|---|---|
 | 1 | This repo: catalog, public pointers, OVYA's own cross-project skills | **this document** |
 | 2 | Rewrite `hexago-ddd` as a generic, strongly enforcing skill inside mmw, then add its catalog entry here | done 2026-12-16, see "Piece 2" below |
-| 3 | cpro2 wiring: take `hexago-ddd` from mmw, declare the plugins cpro2 needs, drop superseded copies | later, own design |
+| 3 | cpro2 wiring: take `hexago-ddd` from mmw, declare the plugins cpro2 needs, drop superseded copies | designed 2026-12-16 and handed to cpro2, where it is built and where its design lives; the copied skills stay there for now |
 
 Pieces 2 and 3 are out of scope here. Nothing in piece 1 may make them harder:
 the catalog must be able to take an entry that points at a subfolder of

@@ -81,12 +81,12 @@ Antigravity cannot pin one to a commit.
 
 | Name | What it is for | Kind |
 |---|---|---|
-| `ovya` | OVYA's own cross-project skills: Go guidelines (`ovya-guideline-go`) and the weekly activity report (`activity-report`). | own |
-| `superpowers` | Workflow skills (brainstorming, plans, TDD, debugging, review): the team's default way of working with an agent. | pointer |
-| `cc-skills-golang` | Go skills by samber, used on OVYA's Go back-ends. | pointer |
-| `modern-go-guidelines` | JetBrains' version-aware modern Go guidance, used whenever Go code is written. | pointer |
-| `skill-creator` | Anthropic's skill for writing and testing skills. Use it before adding a skill here. | pointer |
-| `mmw` | Hexagonal + DDD rules for Go monoliths built with mmw: the `hexago-ddd` skill, and a hook that makes the agent load it before its first Go write in an mmw project. | pointer |
+| [`ovya`](plugins/ovya) | OVYA's own cross-project skills: Go guidelines (`ovya-guideline-go`) and the weekly activity report (`activity-report`). | own |
+| [`superpowers`](https://github.com/obra/superpowers) | Workflow skills (brainstorming, plans, TDD, debugging, review): the team's default way of working with an agent. | pointer |
+| [`cc-skills-golang`](https://github.com/samber/cc-skills-golang) | Go skills by samber, used on OVYA's Go back-ends. | pointer |
+| [`modern-go-guidelines`](https://github.com/JetBrains/go-modern-guidelines) | JetBrains' version-aware modern Go guidance, used whenever Go code is written. | pointer |
+| [`skill-creator`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator) | Anthropic's skill for writing and testing skills. Use it before adding a skill here. | pointer |
+| [`mmw`](https://github.com/piprim/mmw) | Hexagonal + DDD rules for Go monoliths built with mmw: the `hexago-ddd` skill, and a hook that makes the agent load it before its first Go write in an mmw project. | pointer |
 
 ## Install each plugin from one place
 
@@ -115,8 +115,9 @@ Nothing updates by itself.
 
 **When a pin moves but the plugin's version does not.** Claude Code decides
 whether an installed plugin is out of date by the version in the plugin's own
-manifest. The `ovya` plugin sets none, so every commit here is an update. Four
-of the pinned plugins carry their own version. If a pin moves to a commit where
+manifest. The `ovya` plugin sets none, so every commit here is an update.
+`superpowers`, `cc-skills-golang` and `modern-go-guidelines` carry their own
+version. If the pin of one of them moves to a commit where
 that version is unchanged, `claude plugin update` reports nothing to do.
 Reinstall instead:
 
@@ -129,6 +130,16 @@ claude plugin install <name>@ovya
 **`security:` commits.** A commit whose message starts with `security:` moves
 a pin for a security reason. Update that day, and reinstall as above if the
 commit message says the plugin's version did not change.
+
+**When an entry leaves the catalog.** Nothing uninstalls it for you: the
+plugin stays in each agent until you remove it. Antigravity lists a plugin
+under its plain name, without `@ovya`.
+
+```sh
+claude plugin uninstall <name>@ovya
+agy plugin uninstall <name>
+codex plugin remove <name>@ovya    # not yet tested
+```
 
 ## Contributing
 
