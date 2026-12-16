@@ -200,7 +200,7 @@ ai-marketplace/
 │               ├── collect-remote.py
 │               └── settings.example.conf
 ├── docs/superpowers/specs/       this document
-├── mise.toml                     the `check` and `agy-install` tasks
+├── mise.toml                     the `check`, `agy-install` and `install` tasks
 ├── README.md
 └── LICENSE
 ```
@@ -371,7 +371,8 @@ The skill stays in French.
   with auto-update on. The documented way through is uninstall, then install.
   So the commit message of a pin bump says whether the version changed, and
   the README gives the reinstall commands.
-- **Codex** has an `auto_update` key per marketplace in `config.toml`.
+- **Codex** refreshes a marketplace, and the plugins installed from it, with
+  `codex plugin marketplace upgrade ovya` (docs and source, read 2026-12-16).
   Untested, like the rest of the Codex path.
 - **Antigravity** gives no notice. Its users `git pull` their clone of this
   repo, then re-run `mise run agy-install <name>`.
@@ -467,11 +468,20 @@ still unverified:
 - Antigravity, real install (item 1): `ovya` and `modern-go-guidelines` are
   listed by `agy plugin list` under their catalog names, with 2 skills and
   1 skill, after the task had removed its temporary clone. A second run of the
-  same command was not observed.
+  same command replaces the first installation (observed later the same day
+  in a throwaway config folder).
 - Claude Code (item 2): the marketplace was added and `superpowers@ovya`
   installed at the pinned commit (it reports version 7.1.0). The update probe
   for a plugin with no `version` was not run.
 - Codex: not tested (item 3).
+
+**Added after piece 1, 2026-12-16: `mise run install`.** One command that
+installs or updates every catalog entry in each agent found on the machine.
+Claude Code: add and refresh the marketplace, then install and update each
+plugin, skipping one already installed from another marketplace. Antigravity:
+`agy-install` for each entry. Codex: add and upgrade the marketplace, then add
+each plugin. Run twice for real against Claude Code and Antigravity in
+throwaway config folders; the Codex part is written from its docs and source.
 
 ### Actions that need the user's say-so
 

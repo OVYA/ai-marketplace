@@ -15,7 +15,28 @@ natural home are stored here.
 
 ## Install
 
-Replace `<name>` with a name from the catalog below.
+### Everything, for every agent you have
+
+From a clone of this repo, with [`mise`](https://mise.jdx.dev) and `git`:
+
+```sh
+git clone https://github.com/OVYA/ai-marketplace.git
+cd ai-marketplace
+mise trust        # once
+mise run install
+```
+
+It installs every plugin of the catalog below into each agent it finds on
+your machine (Claude Code, Antigravity, Codex), and updates the ones already
+there. Run it again after a `git pull` to update. Two things it will not do:
+
+- In Claude Code, a plugin you already have from another marketplace is
+  skipped and named, so you never get it twice.
+- In Claude Code, it cannot move a plugin whose pin changed while its version
+  did not: see "Staying up to date".
+
+To install one plugin at a time, use the commands below. Replace `<name>`
+with a name from the catalog.
 
 ### Claude Code
 
@@ -28,12 +49,14 @@ Inside a session, `/plugin` does the same from a menu.
 
 ### Codex
 
-Not yet tested. Written from Codex's documentation.
+Not yet tested. Written from Codex's documentation and source.
 
 ```sh
 codex plugin marketplace add OVYA/ai-marketplace
 codex plugin add <name>@ovya
 ```
+
+Codex does not run a plugin's hooks until you have reviewed and trusted them.
 
 ### Antigravity
 
@@ -81,10 +104,11 @@ Nothing updates by itself.
   claude plugin update <name>@ovya
   ```
 
-- **Codex.** Not yet tested: set `auto_update = true` under
-  `[marketplaces.ovya]` in `config.toml`.
+- **Codex.** Not yet tested: `codex plugin marketplace upgrade ovya`, which
+  also refreshes the plugins installed from it.
 - **Antigravity.** It gives no notice. From your clone: `git pull`, then
-  `mise run agy-install <name>` again.
+  `mise run agy-install <name>` again. A second install replaces the first.
+- **All at once.** From your clone: `git pull`, then `mise run install`.
 
 **When a pin moves but the plugin's version does not.** Claude Code decides
 whether an installed plugin is out of date by the version in the plugin's own

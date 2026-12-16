@@ -47,3 +47,46 @@ else
 fi
 ${AGY:-agy} plugin install "$dir"
 '''
+
+[tasks.install]
+description = "Install or update every plugin of the catalog in each agent found on this machine"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+repo=OVYA/ai-marketplace
+names=$(jq -r '.plugins[].name' .claude-plugin/marketplace.json)
+claude=${CLAUDE:-claude}; agy=${AGY:-agy}; codex=${CODEX:-codex}
+found=""
+
+if command -v "$claude" >/dev/null; then
+  found+=" claude"; echo "== Claude Code"
+  "$claude" plugin marketplace add "$repo"     # does nothing when already added
+  "$claude" plugin marketplace update ovya
+  elsewhere=$("$claude" plugin list --json | jq -r '.[].id | select(endswith("@ovya") | not)')
+  for n in $names; do
+    if other=$(grep -m1 "^$n@" <<<"$elsewhere"); then
+      echo "skipped $n: already installed as $other; uninstall that one to take it from ovya"
+      continue
+    fi
+    "$claude" plugin install "$n@ovya"         # does nothing when already installed
+    # ponytail: a pin moved to a commit with the same upstream version is not picked up here;
+    # uninstall then install that plugin (see the README).
+    "$claude" plugin update "$n@ovya"
+  done
+fi
+
+if command -v "$agy" >/dev/null; then
+  found+=" agy"; echo "== Antigravity"
+  for n in $names; do mise run -q agy-install "$n"; done    # a second install replaces the first
+fi
+
+if command -v "$codex" >/dev/null; then
+  found+=" codex"; echo "== Codex (not yet tested)"
+  "$codex" plugin marketplace add "$repo"      # does nothing when already added
+  "$codex" plugin marketplace upgrade ovya
+  for n in $names; do "$codex" plugin add "$n@ovya"; done    # a second add replaces the first
+fi
+
+[ -n "$found" ] || { echo "install: none of claude, agy, codex found on this machine" >&2; exit 1; }
+echo "install OK:$found"
+'''
