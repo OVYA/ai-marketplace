@@ -87,6 +87,7 @@ Antigravity cannot pin one to a commit.
 | [`modern-go-guidelines`](https://github.com/JetBrains/go-modern-guidelines) | JetBrains' version-aware modern Go guidance, used whenever Go code is written. | pointer |
 | [`skill-creator`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator) | Anthropic's skill for writing and testing skills. Use it before adding a skill here. | pointer |
 | [`mmw`](https://github.com/piprim/mmw) | Hexagonal + DDD rules for Go monoliths built with mmw: the `hexago-ddd` skill, and a hook that makes the agent load it before its first Go write in an mmw project. | pointer |
+| [`second-opinion`](https://github.com/trailofbits/skills/tree/main/plugins/second-opinion) | Trail of Bits' skill for an independent review of uncommitted changes, a branch diff or a commit by another vendor's CLI (Codex, Antigravity or Gemini). You install and sign in to that CLI yourself, and the diff is sent to its provider. | pointer |
 
 ## Install each plugin from one place
 
@@ -116,8 +117,8 @@ Nothing updates by itself.
 **When a pin moves but the plugin's version does not.** Claude Code decides
 whether an installed plugin is out of date by the version in the plugin's own
 manifest. The `ovya` plugin sets none, so every commit here is an update.
-`superpowers`, `cc-skills-golang` and `modern-go-guidelines` carry their own
-version. If the pin of one of them moves to a commit where
+`superpowers`, `cc-skills-golang`, `modern-go-guidelines` and `second-opinion`
+carry their own version. If the pin of one of them moves to a commit where
 that version is unchanged, `claude plugin update` reports nothing to do.
 Reinstall instead:
 

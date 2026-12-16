@@ -34,6 +34,11 @@
       "name": "mmw",
       "source": { "source": "git-subdir", "url": "https://github.com/piprim/mmw.git", "path": "plugin", "sha": "94fde859ece706c3f1142163ff503dc04327a7a9" },
       "description": "Hexagonal + DDD rules for Go monoliths built with mmw: the hexago-ddd skill and its reminder hook."
+    },
+    {
+      "name": "second-opinion",
+      "source": { "source": "git-subdir", "url": "https://github.com/trailofbits/skills.git", "path": "plugins/second-opinion", "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5" },
+      "description": "Trail of Bits' second-opinion skill: a code review of your changes by another vendor's CLI (Codex, Antigravity or Gemini), which receives the diff."
     }
   ]
 }
