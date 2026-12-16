@@ -39,6 +39,11 @@
       "name": "second-opinion",
       "source": { "source": "git-subdir", "url": "https://github.com/trailofbits/skills.git", "path": "plugins/second-opinion", "sha": "c8b882174a4a67ef0ff56ea9eb1f02fd62e764e5" },
       "description": "Trail of Bits' second-opinion skill: a code review of your changes by another vendor's CLI (Codex, Antigravity or Gemini), which receives the diff."
+    },
+    {
+      "name": "mattpocock-skills",
+      "source": { "source": "url", "url": "https://github.com/mattpocock/skills.git", "sha": "0cf239c83ccd814b53e8d526dd7bef0e9a49aca3" },
+      "description": "Matt Pocock's engineering skills: grilling interviews, spec and ticket flows, glossary and ADRs, module design, handoff. Overlaps superpowers on TDD, debugging and review."
     }
   ]
 }
