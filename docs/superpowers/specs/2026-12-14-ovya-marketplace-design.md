@@ -41,7 +41,7 @@ Consequences already decided:
 | Piece | What | Status |
 |---|---|---|
 | 1 | This repo: catalog, public pointers, OVYA's own cross-project skills | **this document** |
-| 2 | Rewrite `hexago-ddd` as a generic, strongly enforcing skill inside mmw, then add its catalog entry here | later, own design |
+| 2 | Rewrite `hexago-ddd` as a generic, strongly enforcing skill inside mmw, then add its catalog entry here | done 2026-12-16, see "Piece 2" below |
 | 3 | cpro2 wiring: take `hexago-ddd` from mmw, declare the plugins cpro2 needs, drop superseded copies | later, own design |
 
 Pieces 2 and 3 are out of scope here. Nothing in piece 1 may make them harder:
@@ -489,6 +489,24 @@ clone differ from the published ones (or GitHub cannot be reached): the names
 and the Antigravity installs come from the clone, the two other agents read
 GitHub, and a stale clone would otherwise leave Antigravity on an old pin
 without a word.
+
+**Piece 2, 2026-12-16: the `mmw` entry.** The skill was rewritten and reviewed
+in mmw itself; this repo only gained the catalog entry, in the `git-subdir`
+form mmw's README gives (folder `plugin`). The entry is named `mmw`, after the
+plugin's manifest, so the skill shows as `mmw:hexago-ddd`.
+
+- *(my call)* It is pinned like every other pointer. The repo sits under a
+  personal account, which is a reason more to pin, and `check` and
+  `agy-install` both require a 40-hex sha anyway.
+- The plugin has no `version`, so its version is the pinned commit and a pin
+  bump reaches everybody through a normal update.
+- It brings a `PreToolUse` hook: in a project whose `go.mod` requires mmw, the
+  first Go write of a session is refused once with a request to load the skill.
+  Elsewhere it stays silent. Everybody who runs `mise run install` gets it.
+- Checked for real in throwaway config folders: Claude Code installs the skill
+  and the hook (executable); Antigravity installs both too and maps the hook
+  to its own tool names. Whether the hook then fires in an Antigravity session
+  was not tried. Codex: not tested.
 
 ### Actions that need the user's say-so
 

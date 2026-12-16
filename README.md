@@ -87,6 +87,7 @@ Antigravity cannot pin one to a commit.
 | `modern-go-guidelines` | JetBrains' version-aware modern Go guidance, used whenever Go code is written. | pointer |
 | `skill-creator` | Anthropic's skill for writing and testing skills. Use it before adding a skill here. | pointer |
 | `figma` | Figma's MCP server and design-to-code skills. Required by cproapp's `figma-component` skill. | pointer |
+| `mmw` | Hexagonal + DDD rules for Go monoliths built with mmw: the `hexago-ddd` skill, and a hook that makes the agent load it before its first Go write in an mmw project. | pointer |
 
 ## Install each plugin from one place
 
