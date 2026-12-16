@@ -1,8 +1,10 @@
 # OVYA AI marketplace — design
 
-Date: 2026-12-14
-Status: awaiting approval
-Repo: `github.com/OVYA/ai-marketplace` (public, MIT, currently only a `LICENSE`)
+Date: 2026-12-14, revised 2026-12-15 after three reviews
+Status: built and published 2026-12-16 (plan: `docs/superpowers/plans/2026-12-15-ovya-marketplace-piece-1.md`); results under "First checks"
+This document is committed and public (first published in `eb600a1`).
+Repo: `github.com/OVYA/ai-marketplace` (public, MIT, currently a `LICENSE` and
+this document)
 
 ## Intent
 
@@ -53,8 +55,9 @@ the catalog must be able to take an entry that points at a subfolder of
 - OVYA's own skills installable as a plugin from this repo.
 - Third-party plugins listed as pointers to their upstream repos, pinned to a
   commit.
-- The dependencies of cproapp's `figma-component` skill available from the
-  catalog: the Figma plugin and the Angular MCP server.
+- The one dependency of cproapp's `figma-component` skill that nothing
+  installs today, the Figma plugin, available from the catalog.
+- A pinned install path for Antigravity users too.
 - `activity-report` imported with its internal details removed.
 - One command that checks the repo is well-formed.
 
@@ -66,6 +69,12 @@ the catalog must be able to take an entry that points at a subfolder of
 - A catalog file per agent, or a generator that produces them (see Approaches,
   option B). Only built if a first check fails.
 - CI. A local check command is enough until a second person contributes.
+- **An Angular MCP plugin.** An earlier draft had one. Dropped: cproapp
+  already installs that server through its own `mise` tasks, its version has
+  to match the project's `@angular/cli`, and by this repo's own rule it
+  belongs next to the project. A marketplace copy would register the server a
+  second time and run an unpinned `npx` download. Piece 3 adds the missing
+  Codex and Antigravity variants inside cproapp.
 - Automatic bumping of pinned commits.
 - Rewriting skills so they avoid Claude Code tool names. Skills are imported as
   they are unless a check shows they fail to load.
@@ -84,7 +93,8 @@ These would make the result a failure even if it works:
   are pointers only.
 - **A pointer that silently follows a third party's latest commit.** Plugins
   can run hooks and MCP servers on a teammate's machine. A third-party entry
-  without a pinned commit is a defect.
+  without a pinned commit is a defect. This holds for all three agents, so
+  the Antigravity install path must honour the pin as well.
 
 ## Constraints
 
@@ -102,6 +112,13 @@ source, or run locally; "unverified" means likely but not yet tested.
   `.claude/settings.json`, but each teammate still installs once.
 - `claude plugin validate <path>` checks a marketplace or a plugin; `--strict`
   fails on warnings.
+- An installed plugin is updated only when its computed version changes, and
+  the `version` in the plugin's own manifest comes first; a `version` on the
+  catalog entry cannot override it (docs, read 2026-12-16).
+- A manifest with no `version` is a warning, on the plugin and on the catalog
+  that lists it (run on a scratch plugin, 2026-12-15). So `--strict` cannot be
+  used together with "no `version`"; without `--strict`, warnings are printed
+  and errors still fail.
 
 **Codex** (verified in docs and `openai/codex` source; not installed on the
 design machine, so nothing was run)
@@ -121,14 +138,24 @@ design machine, so nothing was run)
 - `agy plugin install <target>` takes a GitHub repo URL or a local directory.
   It converts a Claude-style plugin on install (commands become skills,
   `.mcp.json` is migrated).
-- Installing from a subfolder URL
-  (`https://github.com/<owner>/<repo>/tree/<branch>/<path>`) is documented for
-  `validate` only. For `install` it is **unverified**.
+- A subfolder URL (`https://github.com/<owner>/<repo>/tree/<branch>/<path>`)
+  is fetched correctly by `agy plugin validate` (run against a public
+  third-party repo on 2026-12-15). For `install` it is still **unverified**.
+- The `<branch>` part must be a branch or tag name. A commit hash there fails:
+  `agy` passes it to `git clone --branch` (verified, same date). So a GitHub
+  URL cannot pin Antigravity to a commit.
+- It loads only the first 24,000 bytes of a `SKILL.md` and warns about the
+  rest. `activity-report`'s is about 20,000.
 - A plugin's MCP config for Antigravity is a root `mcp_config.json`; a plain
   `.mcp.json` is ignored when loading natively.
 - `agy plugin validate <dir>` is read-only and reports what the loader skips.
-- It installs the upstream's current state. **Pins in the catalog do not apply
-  to Antigravity users.**
+  On a plugin that has only a Claude manifest it **fails** ("looks like a
+  Claude Code plugin: `plugin install` converts it, but it doesn't load as
+  is"; run on a scratch plugin, 2026-12-15). So it cannot check this repo's
+  plugins as they sit in the tree.
+- Installing from a GitHub URL takes the upstream's current state. A pinned
+  install therefore goes through a local checkout (see "Pinning and
+  updates").
 
 **All three** read plain skills from a project's `.agents/skills/`. That is how
 cpro2 works today and it is not changed by this piece.
@@ -137,11 +164,9 @@ cpro2 works today and it is not changed by this piece.
 
 **A. One Claude-format catalog, plus install lines for Antigravity — chosen.**
 A single `.claude-plugin/marketplace.json`. Claude Code and Codex add the
-marketplace and install from it. Antigravity users follow a README table with
-one `agy plugin install` line per plugin. Cost: Antigravity users install by
-hand, get no update notice, and are not held to the pinned commit. Two things
-are unverified (Codex actually accepting this catalog; Antigravity installing
-from a subfolder).
+marketplace and install from it. Antigravity users run one command per plugin
+from a clone of this repo. Cost: Antigravity users install by hand and get no
+update notice. One thing is unverified: Codex actually accepting this catalog.
 
 **B. One source file, a generated catalog per agent.** A script turns a single
 `catalog.yaml` into Claude's catalog, Codex's catalog, and an install script
@@ -165,30 +190,42 @@ ai-marketplace/
 ├── .claude-plugin/
 │   └── marketplace.json          the one catalog, marketplace name "ovya"
 ├── plugins/
-│   ├── ovya/                     OVYA's own cross-project skills
-│   │   ├── .claude-plugin/plugin.json
-│   │   └── skills/
-│   │       ├── ovya-guideline-go/SKILL.md
-│   │       └── activity-report/
-│   │           ├── SKILL.md
-│   │           ├── collect-commits.sh
-│   │           ├── collect-remote.py
-│   │           └── settings.example.conf
-│   └── angular-mcp/              Angular MCP server config, nothing else
+│   └── ovya/                     OVYA's own cross-project skills
 │       ├── .claude-plugin/plugin.json
-│       ├── .mcp.json             Claude Code, Codex
-│       └── mcp_config.json       Antigravity
+│       └── skills/
+│           ├── ovya-guideline-go/SKILL.md
+│           └── activity-report/
+│               ├── SKILL.md
+│               ├── collect-commits.sh
+│               ├── collect-remote.py
+│               └── settings.example.conf
 ├── docs/superpowers/specs/       this document
-├── mise.toml                     the `check` task
+├── mise.toml                     the `check` and `agy-install` tasks
 ├── README.md
 └── LICENSE
 ```
 
 *(my call)* One `ovya` plugin holds all of OVYA's own skills rather than one
 plugin per skill: two skills do not justify more manifests. Split it when
-someone wants one without the other. The Angular MCP config is a separate
-plugin because an MCP server starts for everyone who installs the plugin that
-carries it, and Go-only developers should not get it.
+someone wants one without the other.
+
+### What may appear in the public repo
+
+This document is itself published in the repo, and it names OVYA's internal
+projects. The user confirmed that is acceptable ("fine, not nice"), so
+*(my reading)* project names appear where the text needs them and are not
+added beyond that. The rule:
+
+- **Allowed in committed text:** the names of OVYA's projects and skills, and
+  the names of the tools the team uses (Redmine, Forgejo).
+- **Never allowed:** internal hostnames and addresses, colleague names, the map
+  of repos to Redmine projects, client names, real ticket numbers, credentials.
+- **The build plan** is committed only if it can be written without the
+  literal forbidden strings. It refers to them by description ("the Redmine
+  host in the formatting rule"); the builder finds the literals by reading the
+  source files.
+- **The final search for forbidden strings covers the whole repo**, not only
+  `plugins/`.
 
 ### Catalog entries
 
@@ -197,7 +234,6 @@ Marketplace name: `ovya`. Owner: OVYA.
 | Entry | Kind | Source |
 |---|---|---|
 | `ovya` | own | `./plugins/ovya` |
-| `angular-mcp` | own | `./plugins/angular-mcp` |
 | `superpowers` | pointer | `github.com/obra/superpowers`, repo root |
 | `cc-skills-golang` | pointer | `github.com/samber/cc-skills-golang`, repo root |
 | `modern-go-guidelines` | pointer | `github.com/JetBrains/go-modern-guidelines`, subfolder `plugin` |
@@ -209,9 +245,13 @@ Rules for entries:
 - Every pointer uses the `url` form (repo root) or the `git-subdir` form
   (subfolder), never the `github` form, because `url` and `git-subdir` are the
   forms both Claude Code and Codex document.
-- Every pointer carries a `sha`: the upstream's current default-branch commit
-  on the day it is added. For `figma`, start from the commit Anthropic's
-  official marketplace pins.
+- Every pointer carries a `sha`: the upstream's default-branch commit on the
+  day it is added, after a look at what that commit contains.
+- All five targets were checked on 2026-12-15: each has a
+  `.claude-plugin/plugin.json` at the path the entry points to, so no entry
+  needs to define the plugin's contents itself.
+- Claude Code accepts `url` plus `sha` with no `ref` (Anthropic's own catalog
+  lists `figma` that way). Whether Codex does is part of the Codex check.
 - Own entries use relative paths and are not pinned.
 - Each entry has a one-line `description` saying what it is for at OVYA.
 
@@ -221,8 +261,9 @@ the ones that help the team write skills. The user's other personal plugins
 one is a single catalog entry.
 
 `hexago-ddd` is **not** added in this piece. It gets a `git-subdir` entry
-pointing at `piprim/mmw` when piece 2 puts the skill there. As one of OVYA's
-own repos it will follow mmw's main branch rather than a pinned commit.
+pointing at `piprim/mmw` when piece 2 puts the skill there. Whether that
+entry is pinned is decided in piece 2: the repo sits under a personal account,
+outside the OVYA organisation.
 
 ### The `ovya` plugin
 
@@ -266,11 +307,23 @@ Decided changes:
 subject or branch name), with no event line and so no ready-made link. The
 skill may not read `redmine_url` itself. So the scripts may change beyond their
 self-test data, as little as this needs: `collect-remote.py` prints one extra
-line giving the Redmine base address with any credentials removed (it already
-builds event links from such an address), whether or not a Redmine key is set.
-`SKILL.md` builds every Redmine link from that line. With no `redmine_url`
-configured, a ticket is written as a bare `#<id>`. The self-test covers the new
-line, including an address that carries credentials.
+line giving the Redmine base address, whether or not a Redmine key is set.
+The value is the address the script already computes for its event links
+(`Api.url`): parsed with `urlsplit`, user and password removed, query and
+fragment dropped, port and sub-path kept, no trailing slash. **No second
+cleaner is written.** `SKILL.md` builds every Redmine link from that line.
+With no `redmine_url` configured, or an invalid one, the line is absent and a
+ticket is written as a bare `#<id>`.
+
+New self-test cases, added to the existing ones: the line is present and
+carries no secret when the address holds credentials; it is present with no
+Redmine key; it is absent when `redmine_url` is unset; it is absent when
+`redmine_url` is invalid.
+
+**First-run copy.** First run only happens when the settings file does not
+exist, so nothing can be overwritten; the copy is still guarded by a "does
+not exist" test, and is made with `install -m 600`, so the file has mode 600
+from the moment it exists, before the user is told to add tokens.
 
 Constraints on that work:
 
@@ -280,7 +333,7 @@ Constraints on that work:
   `python3 collect-remote.py --self-test` must pass after the edits.
 - The skill forbids reading `redmine_url` raw, because it can contain
   credentials. Change 1 must not introduce such a read.
-- After cleaning, a search of the plugin folder for the internal domain, the
+- After cleaning, a search of the whole repo for the internal domain, the
   colleague names and the real project identifiers must find nothing. Do this
   search by hand with patterns typed at the terminal; do **not** commit a
   script or file that lists the forbidden strings, since that would publish
@@ -288,21 +341,45 @@ Constraints on that work:
 
 The skill stays in French.
 
-### The `angular-mcp` plugin
-
-Carries one MCP server, the one cproapp already sets up through its `mise`
-tasks: command `npx`, arguments `-y @angular/cli mcp`, server name `angular`.
-Two config files with the same content in each agent's expected shape
-(`.mcp.json` and `mcp_config.json`). No skills.
-
 ### Pinning and updates
 
 - Third-party pointers are pinned by `sha`. To update one: change the `sha` in
   the catalog in a commit whose message names the old and new commit, after
   reading the upstream diff. No tooling.
 - OVYA's own plugins are not pinned; teammates get the repo's main branch.
-- The README says plainly that Antigravity users get upstream's latest, not
-  the pinned commit.
+  How a teammate's installed copy picks up a change is covered under "First
+  checks".
+- **Antigravity.** `mise run agy-install <name>`, run from a clone of this
+  repo, reads the entry from the catalog. For an own plugin it installs the
+  local folder. For a pointer it clones the upstream into a temporary folder,
+  checks out the catalogued `sha`, and installs that folder (or its
+  subfolder). The catalog stays the only place a commit is written down.
+  The temporary folder is removed when the task ends, whether it succeeded or
+  not. *(my call)* This is a few lines of shell in `mise.toml`, not a
+  separate tool.
+
+**How a change reaches teammates.** Nothing arrives by itself:
+
+- **Claude Code** auto-updates only Anthropic's marketplace. Each person
+  turns auto-update on for `ovya` once (`/plugin`, Marketplaces tab), or runs
+  `claude plugin update <plugin>@ovya`. A project can also register the
+  marketplace with `"autoUpdate": true` in its `.claude/settings.json`;
+  that is for piece 3 to do in cpro2.
+- **A pin that moves without a version change does not update anyone.** Four
+  of the five pinned plugins carry their own `version`. Moving a `sha` to a
+  commit with the same version leaves installed copies where they are, even
+  with auto-update on. The documented way through is uninstall, then install.
+  So the commit message of a pin bump says whether the version changed, and
+  the README gives the reinstall commands.
+- **Codex** has an `auto_update` key per marketplace in `config.toml`.
+  Untested, like the rest of the Codex path.
+- **Antigravity** gives no notice. Its users `git pull` their clone of this
+  repo, then re-run `mise run agy-install <name>`.
+
+*(my call)* No notification tooling is built. A commit that bumps a pin for a
+security reason starts its message with `security:`, and whoever makes it
+tells the team through the usual channel. Teammates who want every change
+can watch the repo on GitHub.
 
 ### README
 
@@ -313,40 +390,88 @@ Written for a teammate who has never used a plugin marketplace. In order:
 2. Install, per agent:
    - **Claude Code:** add the marketplace, install a plugin.
    - **Codex:** add the marketplace, install a plugin.
-   - **Antigravity:** a table, one row per catalog entry, with the exact
-     `agy plugin install …` line.
+   - **Antigravity:** clone this repo, then `mise run agy-install <name>`.
+     One sentence on why a plain GitHub URL is not used (it cannot be pinned).
 3. The catalog as a table: name, what it is for, own or pointer.
 4. A warning that a plugin installed from two marketplaces shows up twice
    (several of these are also in the agents' official catalogs): install each
    from one place.
-5. How to add a skill or a pointer, and how to bump a pin.
-6. The public-repo rule: what must never be committed here.
+5. How to stay up to date, per agent (for Antigravity: `git pull`, then
+   `mise run agy-install <name>` again), and what a `security:` commit means.
+6. How to add a skill or a pointer, and how to bump a pin.
+7. The public-repo rule: what must never be committed here.
 
 ### The check
 
 `mise run check`, in `mise.toml`, runs:
 
-- `claude plugin validate . --strict` (the catalog) and the same on each folder
-  under `plugins/`;
-- `agy plugin validate` on each folder under `plugins/`;
-- both `activity-report` self-tests.
+- `claude plugin validate .` (the catalog) and the same on each folder under
+  `plugins/`, **without** `--strict`: the missing-`version` warning is wanted
+  (see "First checks", item 2) and `--strict` would turn it into a failure.
+  Other warnings are printed and are fixed by hand;
+- both `activity-report` self-tests;
+- a `jq` assertion on the catalog: no entry uses the `github` source form,
+  and every pointer has a 40-character hexadecimal `sha`;
+- a size guard: no `SKILL.md` under `plugins/` is larger than 24,000 bytes,
+  the point past which Antigravity silently drops the rest.
+  `activity-report`'s starts near 20,000 and this design adds to it.
 
-It skips a tool that is not installed and says so, rather than failing.
+`claude` and `jq` are required: without either the check fails, so it can
+never pass having validated nothing. `mise.toml` lists `jq` under `[tools]`
+so `mise` supplies it.
+
+*(my call)* `agy plugin validate` is **not** part of the check. It fails on
+any Claude-format plugin (see Constraints), and the alternative, a second
+manifest kept in step just to satisfy it, is not worth it for two skills. The
+size guard covers the one silent Antigravity failure known today; the real
+install is exercised in "First checks".
 
 ### First checks, before the rest is built
 
-Build the catalog and the `ovya` plugin skeleton first, then settle the two
-unverified points:
+Build the catalog and the `ovya` plugin skeleton first, then settle what is
+still unverified:
 
-1. **Antigravity and subfolders.** `agy plugin validate ./plugins/ovya` locally.
-   Installing from a subfolder URL can only be tested once the repo is pushed.
-   If subfolder install does not work, the README tells Antigravity users to
-   clone the repo and run `agy plugin install <local folder>`.
-2. **Codex and the Claude-format catalog.** Codex is not installed on the
+1. **Antigravity install.** With the user's say-so, `mise run agy-install`
+   for one own plugin and one pointer. Confirm three things: the converted
+   plugin's skills show up in `agy plugin list` and load; the installed copy
+   survives deleting the temporary clone (if not, the task clones into a
+   stable folder instead); and running the same command a second time
+   updates cleanly (if `agy` refuses to overwrite, the task uninstalls
+   first).
+2. **Own-plugin updates in Claude Code.** Settled from the docs, to confirm
+   once in practice. A `version` in the manifest keeps every user on their
+   cached copy until someone changes that string. With no `version`, the commit
+   hash is the version and each commit is an update. So **the `ovya` plugin
+   sets no `version`**, in its manifest or its catalog entry. Both Claude
+   Code's validator and Antigravity warn about a missing version; that
+   warning is accepted, which is why the check does not use `--strict`. Auto-update is off by
+   default for any marketplace that is not Anthropic's, so the README tells
+   teammates to turn it on for `ovya` or to run
+   `claude plugin update ovya@ovya`.
+3. **Codex and the Claude-format catalog.** Codex is not installed on the
    design machine. *(my call)* The README's Codex section is written from the
    documented behaviour and marked "not yet tested" until someone with Codex
-   runs it. If it fails, add `.agents/plugins/marketplace.json` alongside
-   (option B, for Codex only).
+   runs it, including an entry that has a `sha` and no `ref`. If it fails, add
+   `.agents/plugins/marketplace.json` alongside (option B, for Codex only).
+
+**Results, 2026-12-16** (branch `piece-1`):
+
+- Catalog and `ovya` plugin: `mise run check` passes; the only warning is the
+  wanted one about the missing `version`.
+- `agy-install`, run with a stand-in for `agy`: an own plugin resolves to its
+  local folder; a pointer is checked out at exactly the catalogued commit, with
+  its manifest at the installed path; the temporary clone is gone afterwards;
+  an unknown name and an unknown commit both fail before anything is installed.
+- Pin bumps and versions: settled from the docs, see "How a change reaches
+  teammates". Not tested by installing.
+- Antigravity, real install (item 1): `ovya` and `modern-go-guidelines` are
+  listed by `agy plugin list` under their catalog names, with 2 skills and
+  1 skill, after the task had removed its temporary clone. A second run of the
+  same command was not observed.
+- Claude Code (item 2): the marketplace was added and `superpowers@ovya`
+  installed at the pinned commit (it reports version 7.1.0). The update probe
+  for a plugin with no `version` was not run.
+- Codex: not tested (item 3).
 
 ### Actions that need the user's say-so
 
@@ -358,10 +483,10 @@ unverified points:
 ## Left to the builder
 
 - Exact JSON of the catalog and manifests, within the rules above.
-- Plugin `description`, `version` and keyword fields.
-- Whether an upstream Angular plugin already exists that makes `angular-mcp`
-  unnecessary; if a trustworthy one does, point at it instead.
+- Plugin `description`, `author` and keyword fields. Not `version`: see
+  "First checks", item 2.
 - The exact form of the link-base line `collect-remote.py` prints.
+- The shell of the `agy-install` task and of the size guard.
 - README wording.
 - The invented names, numbers and hosts used as replacement examples.
 

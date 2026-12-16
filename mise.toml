@@ -1,0 +1,49 @@
+[tools]
+jq = "latest"
+
+[tasks.check]
+description = "Validate the catalog, the plugins and the bundled scripts"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+command -v claude >/dev/null || { echo "check: the claude CLI is required" >&2; exit 1; }
+claude plugin validate .
+for p in plugins/*/; do claude plugin validate "$p"; done
+jq -e '[.plugins[].source | select(type == "object")]
+       | all(.source != "github" and ((.sha // "") | test("^[0-9a-f]{40}$")))' \
+  .claude-plugin/marketplace.json >/dev/null \
+  || { echo "check: a pointer uses the github form or has no 40-hex sha" >&2; exit 1; }
+big=$(find plugins -name SKILL.md -size +24000c)
+[ -z "$big" ] || { echo "check: SKILL.md over 24000 bytes: $big" >&2; exit 1; }
+bash plugins/ovya/skills/activity-report/collect-commits.sh --self-test
+python3 plugins/ovya/skills/activity-report/collect-remote.py --self-test
+echo "check OK"
+'''
+
+[tasks.agy-install]
+description = "Install one catalog entry into Antigravity, at its pinned commit"
+usage = 'arg "[name]" help="Catalog entry name"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+name=${usage_name:-}
+if [ -z "$name" ]; then
+  echo "usage: mise run agy-install <name>, where <name> is one of:" >&2
+  jq -r '.plugins[].name | "  " + .' .claude-plugin/marketplace.json >&2
+  exit 1
+fi
+src=$(jq -c --arg n "$name" '.plugins[] | select(.name == $n) | .source' .claude-plugin/marketplace.json)
+[ -n "$src" ] || { echo "agy-install: no catalog entry named $name" >&2; exit 1; }
+if [ "$(jq -r type <<<"$src")" = string ]; then
+  dir=$(jq -r . <<<"$src")
+else
+  # A GitHub URL cannot pin Antigravity to a commit, so install from a checkout of the pinned one.
+  sha=$(jq -r '.sha // ""' <<<"$src")
+  [[ $sha =~ ^[0-9a-f]{40}$ ]] || { echo "agy-install: $name has no pinned 40-character commit in the catalog" >&2; exit 1; }
+  tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+  git clone -q "$(jq -r .url <<<"$src")" "$tmp"
+  git -C "$tmp" checkout -q "$sha"
+  dir=$tmp$(jq -r 'if .path then "/" + .path else "" end' <<<"$src")
+fi
+${AGY:-agy} plugin install "$dir"
+'''
